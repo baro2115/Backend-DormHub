@@ -1,10 +1,8 @@
 # DormHub Backend
 
-![Java](https://img.shields.io/badge/Java-21-orange) ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5.5-brightgreen) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-14%2B-blue) ![Security](https://img.shields.io/badge/Security-JWT%20%2B%20Spring%20Security-red)
 
 Backend của **DormHub — Hệ thống quản lý ký túc xá sinh viên**: REST API bằng Java 21 & Spring Boot 3.5.5, bao phủ toàn bộ nghiệp vụ nội trú — từ đăng ký ở ký túc xá, phân phòng, hợp đồng, đến hóa đơn điện nước, thanh toán qua ngân hàng, bảo trì và chatbot AI.
 
-Repo frontend: [DormHub (React + Vite)](https://github.com/baro2115/DormHub)
 
 ---
 
@@ -12,15 +10,15 @@ Repo frontend: [DormHub (React + Vite)](https://github.com/baro2115/DormHub)
 
 | Nhóm nghiệp vụ | Chi tiết |
 |---|---|
-| 🔐 **Xác thực & tài khoản** | Đăng ký + OTP qua email, đăng nhập JWT (access token 15 phút + refresh token qua cookie), quên/đổi mật khẩu, phân quyền `MANAGER` / `STUDENT` |
-| 🏢 **Cơ sở vật chất** | Quản lý tòa nhà, phòng (sức chứa, giá, trạng thái, chính sách giới tính), tra cứu phòng trống cho khách/sinh viên |
-| 📝 **Đăng ký nội trú** | Sinh viên gửi đơn đăng ký → quản lý duyệt → gán phòng → tạo hợp đồng; hỗ trợ chọn phòng và xác nhận ngày check-in |
-| 📄 **Hợp đồng & vòng đời** | Tạo hợp đồng PDF, check-in/check-out, gia hạn, chuyển phòng, trả phòng (yêu cầu hoàn tất có duyệt/xác nhận hai bên, chống trùng yêu cầu bằng khóa biên) |
-| 💰 **Hóa đơn & thanh toán** | Tự động tạo hóa đơn hàng tháng theo lịch (tiền phòng + điện nước theo chỉ số đồng hồ), mã QR thanh toán, đồng bộ giao dịch ngân hàng qua Sepay (webhook + đối soát) |
-| 🛠️ **Bảo trì** | Sinh viên báo sự cố (kèm ảnh upload), quản lý xử lý và cập nhật trạng thái |
-| 🔔 **Thông báo** | Gửi thông báo cho sinh viên theo tòa/phòng, đếm chưa đọc, đánh dấu đã đọc, lịch sử gửi của quản lý (không gửi trùng cho người nhận nhiều dòng phân phòng) |
-| 🤖 **AI** | Chatbot hỏi đáp qua Groq API (`/api/v1/ai`), build.gradle có sẵn Spring AI (Ollama + pgvector) cho mở rộng |
-| 📊 **Dashboard** | Số liệu tổng hợp cho quản lý (`/api/v1/manager/dashboard`) |
+|  **Xác thực & tài khoản** | Đăng ký + OTP qua email, đăng nhập JWT (access token 15 phút + refresh token qua cookie), quên/đổi mật khẩu, phân quyền `MANAGER` / `STUDENT` |
+|  **Cơ sở vật chất** | Quản lý tòa nhà, phòng (sức chứa, giá, trạng thái, chính sách giới tính), tra cứu phòng trống cho khách/sinh viên |
+|  **Đăng ký nội trú** | Sinh viên gửi đơn đăng ký → quản lý duyệt → gán phòng → tạo hợp đồng; hỗ trợ chọn phòng và xác nhận ngày check-in |
+|  **Hợp đồng & vòng đời** | Tạo hợp đồng PDF, check-in/check-out, gia hạn, chuyển phòng, trả phòng (yêu cầu hoàn tất có duyệt/xác nhận hai bên, chống trùng yêu cầu bằng khóa biên) |
+|  **Hóa đơn & thanh toán** | Tự động tạo hóa đơn hàng tháng theo lịch (tiền phòng + điện nước theo chỉ số đồng hồ), mã QR thanh toán, đồng bộ giao dịch ngân hàng qua Sepay (webhook + đối soát) |
+|  **Bảo trì** | Sinh viên báo sự cố (kèm ảnh upload), quản lý xử lý và cập nhật trạng thái |
+|  **Thông báo** | Gửi thông báo cho sinh viên theo tòa/phòng, đếm chưa đọc, đánh dấu đã đọc, lịch sử gửi của quản lý (không gửi trùng cho người nhận nhiều dòng phân phòng) |
+|  **AI** | Chatbot hỏi đáp qua Groq API (`/api/v1/ai`), build.gradle có sẵn Spring AI (Ollama + pgvector) cho mở rộng |
+|  **Dashboard** | Số liệu tổng hợp cho quản lý (`/api/v1/manager/dashboard`) |
 
 ## 2. Kiến trúc
 
@@ -147,8 +145,28 @@ sequenceDiagram
     SV->>BE: GET /api/v1/auth/me (kèm Bearer token)
     BE-->>SV: Thông tin tài khoản + vai trò
 ```
+Dự án có sẵn **dữ liệu mẫu (seed)** tại `src/main/resources/static/DormHub_seed_data.sql` — chạy **sau** lần boot đầu tiên (khi Hibernate đã tạo đủ bảng). Script chạy lại được nhiều lần (TRUNCATE đầu file + setval cuối file, các cột và giá trị enum khớp theo entity thật):
 
-Dự án **không có dữ liệu seed** — tài khoản tạo qua API:
+```bash
+psql "$DB_URL" -U "$DB_USERNAME" -f src/main/resources/static/DormHub_seed_data.sql
+# hoặc mở file bằng DBeaver / pgAdmin và chạy trên database dormhub
+```
+
+Tài khoản demo (đăng nhập bằng email; mật khẩu đã xác minh bằng BCrypt):
+
+| Vai trò | Email | Mật khẩu | Tình huống demo |
+|---|---|---|---|
+| MANAGER | `manager@dormhub.vn` | `Quanly@123` | Duyệt đơn, hóa đơn, 3 yêu cầu đang chờ xử lý |
+| STUDENT | `bao@student.iuh.edu.vn` | `Sinhvien@123` | Ở A201, hóa đơn tháng 11 chưa trả |
+| STUDENT | `minh@student.iuh.edu.vn` | `Sinhvien@123` | Ở A202, có yêu cầu trả phòng PENDING |
+| STUDENT | `hung@student.iuh.edu.vn` | `Sinhvien@123` | Ở B101, có báo hỏng PENDING |
+| STUDENT | `nhung@student.iuh.edu.vn` | `Sinhvien@123` | Ở B101, có yêu cầu chuyển phòng PENDING |
+| STUDENT | `lan@student.iuh.edu.vn` | `Sinhvien@123` | Ở B101 |
+| STUDENT | `mai@student.iuh.edu.vn` | `Sinhvien@123` | Chưa có phòng, đơn đăng ký PENDING |
+
+Seed còn tạo 1 hồ sơ sinh viên **chưa có tài khoản** (Trần Văn Long, mã `23647315`) để demo luồng "MANAGER cấp tài khoản cho sinh viên" (`POST /manager/students/{studentId}/account`).
+
+Không dùng seed? Tự tạo tài khoản qua API:
 
 ```bash
 # 1. Đăng ký (role mặc định STUDENT) — OTP gửi qua email đã đăng ký
@@ -275,14 +293,5 @@ Thư viện đã cấu hình sẵn: `spring-boot-starter-test`, `spring-security
 
 Tài liệu kiểm thử nội bộ trong `docs/`: `SCHEDULER_TESTING.md`, `SCHEDULER_TEST_REPORT.md`, `UTILITY_BILLING_TEST_REPORT.md` (kịch bản và kết quả kiểm thử scheduler hóa đơn và tính điện nước).
 
-## 13. Quy ước Git của nhóm
-
-- Nhánh chính `main` — phát triển theo nhánh tính năng, hợp nhất bằng Pull Request: `feat/checkout-request`, `fix/invoice-billing`…
-- Thông điệp commit theo Conventional Commits: `feat: ...`, `fix: ...`, `docs: ...`, `refactor: ...`, `test: ...`
-- Mỗi thành viên commit phần việc của mình với tài khoản GitHub riêng — lịch sử commit là bằng chứng phân công trong đồ án.
-
-## Nhóm phát triển
-
-[baro2115](https://github.com/baro2115) · [HoVanThuong](https://github.com/HoVanThuong) · [binhnv04](https://github.com/binhnv04) · [nguyenctuyen29082005](https://github.com/nguyenctuyen29082005)
 
 Đồ án môn học **Lập trình WWW (Java)**.
