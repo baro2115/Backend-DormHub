@@ -1,0 +1,39 @@
+$kind: http-request
+name: POST /payments/webhooks/sepay — receive [WRITE]
+description: |
+  SOURCE Backend-DormHub/src/main/java/com/dormhub/controller/SepayWebhookController.java:33
+  Handler: SepayWebhookController.receive
+  Quyền: Webhook có khóa/chữ ký hợp lệ; không dùng cookie role
+  Contract: public ResponseEntity<Map<String, Object>> receive( // Chuẩn SePay thật: "Authorization: Apikey <API_KEY>" @RequestHeader(value = "Authorization", required = false) String authorization, // Tuỳ chọn legacy cho script simulate: HMAC tự chế @RequestHeader(value = "X-SePay-Signature", required = false) String signature, @RequestHeader(value = "X-SePay-Timestamp", required = false) String timestamp, @RequestBody byte[] rawBody)
+  Đường gọi: webhookService.reconcile, webhookService.isTransactionIdUniqueViolation, webhookService.resolveDuplicate
+  Mẫu request theo source; xem báo cáo nghiệm thu để biết bước nào đã chạy, không mặc định tất cả đã PASS. Chọn dữ liệu demo phù hợp trước Send. ID/Enum sai, thiếu hồ sơ, sai trạng thái hoặc công nợ có thể gây lỗi đúng nghiệp vụ.
+  [WRITE] Có thể thay đổi phiên/dữ liệu; chỉ mở allowWrites sau xác minh datasource test. POST calculate chỉ tính, vẫn khóa bảo thủ theo method.
+url: "{{baseUrl}}/payments/webhooks/sepay"
+method: POST
+headers:
+  Accept: application/json
+  Authorization: Apikey {{sepayTestApiKey}}
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "id": {{sepayTransactionId}},
+      "gateway": "{{testBankCode}}",
+      "transactionDate": "{{transactionDate}}",
+      "accountNumber": "{{testBankAccount}}",
+      "code": "{{paymentReference}}",
+      "content": "{{paymentReference}}",
+      "transferType": "in",
+      "transferAmount": {{paymentAmount}},
+      "referenceCode": "DEMO-ONLY"
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP status đúng contract", () => pm.expect(pm.response.code).to.be.oneOf([200]));
+      pm.test("Webhook response có success boolean", () => pm.expect(pm.response.json().success).to.be.a("boolean"));
+    language: text/javascript
+order: 6000

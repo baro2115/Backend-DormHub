@@ -91,3 +91,10 @@ groq:
 
 server:
   port: ${PORT:8080}
+
+# API documentation is opt-in; application-api-docs.yml enables it for local demo.
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false

@@ -1,0 +1,116 @@
+name: DormHub Local — khóa mặc định
+values:
+  - key: allowExternal
+    value: 'false'
+  - key: allowRequests
+    value: 'false'
+  - key: allowWrites
+    value: 'false'
+  - key: applicationId
+    value: ''
+  - key: approvedRoomId
+    value: ''
+  - key: assignmentId
+    value: ''
+  - key: baseUrl
+    value: 'http://127.0.0.1:18089/api/v1'
+  - key: billingMonth
+    value: ''
+  - key: buildingId
+    value: ''
+  - key: checkInDate
+    value: ''
+  - key: checkoutRequestId
+    value: ''
+  - key: confirmedTestDatabase
+    value: ''
+  - key: contractId
+    value: ''
+  - key: currentPassword
+    value: ''
+  - key: date
+    value: ''
+  - key: demoPhone
+    value: ''
+  - key: demoStudentCode
+    value: ''
+  - key: force
+    value: 'false'
+  - key: initialPassword
+    value: ''
+  - key: invoiceId
+    value: ''
+  - key: invoiceStatus
+    value: UNPAID
+  - key: maintenanceId
+    value: ''
+  - key: managerEmail
+    value: ''
+  - key: managerPassword
+    value: ''
+  - key: missingId
+    value: ''
+  - key: name
+    value: ''
+  - key: newPassword
+    value: ''
+  - key: newStudentEmail
+    value: demo.student@example.invalid
+  - key: newUsername
+    value: ''
+  - key: notificationId
+    value: ''
+  - key: notificationReceiverId
+    value: ''
+  - key: otp
+    value: ''
+  - key: paidInvoiceId
+    value: ''
+  - key: paymentAmount
+    value: ''
+  - key: paymentId
+    value: ''
+  - key: paymentReference
+    value: ''
+  - key: preferredRoomId
+    value: ''
+  - key: priority
+    value: ''
+  - key: recoveryEmail
+    value: ''
+  - key: renewalRequestId
+    value: ''
+  - key: roomId
+    value: ''
+  - key: roomType
+    value: ''
+  - key: search
+    value: ''
+  - key: sepayTestApiKey
+    value: ''
+  - key: sepayTransactionId
+    value: ''
+  - key: serverUrl
+    value: 'http://127.0.0.1:18089'
+  - key: status
+    value: ''
+  - key: studentCode
+    value: ''
+  - key: studentEmail
+    value: ''
+  - key: studentId
+    value: ''
+  - key: studentPassword
+    value: ''
+  - key: target
+    value: ''
+  - key: testBankAccount
+    value: ''
+  - key: testBankCode
+    value: ''
+  - key: transactionDate
+    value: ''
+  - key: transferId
+    value: ''
+  - key: type
+    value: ''

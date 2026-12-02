@@ -1,0 +1,105 @@
+$kind: collection
+name: DormHub — Bàn giao API (source 30/11/2026)
+description: "115 handler trong package controller và 1 GET /hello trong Application.java; tổng 116 mapping/30 class. Login có hai role, thêm 6 ca lỗi: 123 request. Đã nghiệm thu26 bước chọn lọc/28 HTTP/117 assertions trên DB demo, chưa chạy toàn bộ Collection. Mặc định chặn bằng allowRequests=false; mutation/external có khóa riêng. HttpOnly Cookie jar và CSRF, không Bearer JWT. Không Run All trên database chính. Xem docs/postman/README.md."
+variables:
+  allowRequests: "false"
+  allowWrites: "false"
+  allowExternal: "false"
+scripts:
+  - type: http:beforeRequest
+    code: |
+      
+      function stop(message) {
+          console.error(message);
+          pm.execution.skipRequest();
+          throw new Error(message);
+      }
+
+      // Xác định request thay đổi dữ liệu
+      const unsafe = !["GET", "HEAD", "OPTIONS"]
+          .includes(pm.request.method);
+
+      // Bảo vệ các request gọi dịch vụ bên ngoài
+      const external = pm.info.requestName.includes("[EXTERNAL]");
+
+      if (external && pm.variables.get("allowExternal") !== "true") {
+          stop("Tích hợp ngoài đang khóa. Cần allowExternal=true.");
+      }
+
+      // Kiểm tra các biến URL và Body
+      const urlParts = pm.request.url.toJSON();
+
+      const activeQuery = (urlParts.query || [])
+          .filter(q => q.disabled !== true)
+          .map(q => String(q.value || ""))
+          .join("&");
+
+      const template =
+          (urlParts.host || []).join(".") + "/" +
+          (urlParts.path || []).join("/") +
+          activeQuery +
+          ((pm.request.body && pm.request.body.raw) || "");
+
+      const needed = [...template.matchAll(/\{\{([^}]+)\}\}/g)]
+          .map(m => m[1]);
+
+      if (needed.some(k => !pm.variables.get(k))) {
+          stop("Thiếu biến URL/body. Vui lòng cấu hình Environment.");
+      }
+
+      // Kiểm tra địa chỉ Backend
+      const base = String(pm.variables.get("baseUrl") || "")
+          .replace(/\/+$/, "");
+
+      if (!/^https?:\/\//.test(base)) {
+          stop("baseUrl không hợp lệ.");
+      }
+
+      // Xác định các API được miễn CSRF
+      const path = pm.variables.replaceIn(pm.request.url.toString());
+
+      const csrfExempt =
+          /\/auth\//.test(path) ||
+          path.includes("/payments/webhooks/sepay") ||
+          /\/ai\/chat(?:\?|$)/.test(path);
+
+      // Tự động lấy CSRF Token
+      if (unsafe && !csrfExempt) {
+          pm.sendRequest({
+              url: base + "/auth/csrf",
+              method: "GET",
+              header: {
+                  Accept: "application/json"
+              }
+          }, (err, res) => {
+
+              if (err || !res || res.code !== 200) {
+                  stop("Không lấy được CSRF Token.");
+              }
+
+              let payload;
+
+              try {
+                  payload = res.json();
+              } catch (_) {
+                  stop("Phản hồi CSRF không phải JSON.");
+              }
+
+              if (
+                  payload.code !== "SUCCESS" ||
+                  !payload.data ||
+                  typeof payload.data.token !== "string" ||
+                  !payload.data.token
+              ) {
+                  stop("CSRF response không đúng contract.");
+              }
+
+              pm.variables.set("csrfToken", payload.data.token);
+
+              pm.request.headers.upsert({
+                  key: "X-XSRF-TOKEN",
+                  value: payload.data.token
+              });
+          });
+      }
+    language: text/javascript

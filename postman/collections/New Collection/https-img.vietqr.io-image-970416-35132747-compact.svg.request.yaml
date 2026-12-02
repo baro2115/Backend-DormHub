@@ -1,0 +1,6 @@
+$kind: http-request
+name: https://img.vietqr.io/image/970416-35132747-compact.svg
+description: ""
+url: https://img.vietqr.io/image/970416-35132747-compact.svg?amount=2000&addInfo=DHRLZBALP14UGX
+method: GET
+order: 1000

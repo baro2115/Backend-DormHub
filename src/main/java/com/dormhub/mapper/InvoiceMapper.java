@@ -9,12 +9,15 @@ import com.dormhub.entity.Room;
 import com.dormhub.entity.Building;
 import com.dormhub.entity.Student;
 import java.util.List;
+
+import com.dormhub.repository.RoomAssignmentRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 @Component
-@lombok.RequiredArgsConstructor
+@RequiredArgsConstructor
 public class InvoiceMapper {
-    private final com.dormhub.repository.RoomAssignmentRepository roomAssignmentRepository;
+    private final RoomAssignmentRepository roomAssignmentRepository;
 
     private Room historicalRoom(Invoice invoice) {
         if (invoice.getRoom() != null) return invoice.getRoom();

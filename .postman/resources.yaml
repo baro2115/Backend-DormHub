@@ -1,0 +1,13 @@
+# Use this workspace to collaborate
+workspace:
+  id: c8315a68-ec48-436a-8c40-eb9a5ed8824d
+
+cloudResources:
+  collections:
+    ../postman/collections/DormHub — Bàn giao API (source 30-11-2026): 07c65086-0fce-4265-abe4-06400a53d4b8
+
+# All resources in the `postman/` folder are automatically registered in Local View.
+# Point to additional files outside the `postman/` folder to register them individually. Example:
+#localResources:
+#  collections:
+#    - ../tests/E2E Test Collection/

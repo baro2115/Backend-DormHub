@@ -1,0 +1,23 @@
+$kind: http-request
+name: GET /student/contracts/{id}/pdf — getMyContractPdf
+description: |
+  SOURCE Backend-DormHub/src/main/java/com/dormhub/controller/StudentContractController.java:75
+  Handler: StudentContractController.getMyContractPdf
+  Quyền: STUDENT; Service kiểm ownership/điều kiện
+  Contract: public ResponseEntity<byte[]> getMyContractPdf( @AuthenticationPrincipal User user, @PathVariable @Positive Long id) throws IOException
+  Đường gọi: contractPdfService.renderForStudent
+  Mẫu request theo source; xem báo cáo nghiệm thu để biết bước nào đã chạy, không mặc định tất cả đã PASS. Chọn dữ liệu demo phù hợp trước Send. ID/Enum sai, thiếu hồ sơ, sai trạng thái hoặc công nợ có thể gây lỗi đúng nghiệp vụ.
+url: "{{baseUrl}}/student/contracts/{{contractId}}/pdf"
+method: GET
+headers:
+  Accept: application/pdf
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP status đúng contract", () => pm.expect(pm.response.code).to.be.oneOf([200]));
+      pm.test("Định dạng PDF", () => pm.expect(pm.response.headers.get("Content-Type") || "").to.include("application/pdf"));
+      pm.test("Chữ ký file PDF", () => pm.expect(pm.response.text().slice(0,5)).to.eql("%PDF-"));
+    language: text/javascript
+order: 10000

@@ -1,0 +1,54 @@
+$kind: http-request
+description: |
+  SOURCE Backend-DormHub/src/main/java/com/dormhub/controller/StudentController.java:40
+  Handler: StudentController.searchStudents
+  Quyền: MANAGER
+  Contract: public ResponseEntity<ApiResponse<Page<StudentProfileResponse>>> searchStudents( @RequestParam(required = false) String name, @RequestParam(required = false) String search, @RequestParam(required = false) String studentCode, @RequestParam(required = false) com.dormhub.entity.enums.UserStatus status, @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size, @RequestParam(defaultValue = "studentCode") String sortBy, @RequestParam(defaultValue = "ASC") String direction )
+  Đường gọi: studentService.searchStudent
+  Mẫu request theo source; xem báo cáo nghiệm thu để biết bước nào đã chạy, không mặc định tất cả đã PASS. Chọn dữ liệu demo phù hợp trước Send. ID/Enum sai, thiếu hồ sơ, sai trạng thái hoặc công nợ có thể gây lỗi đúng nghiệp vụ.
+url: "{{baseUrl}}/manager/students?page=0&size=10&sortBy=studentCode&direction=ASC"
+method: GET
+headers:
+  Accept: application/json
+queryParams:
+  - key: name
+    value: "{{name}}"
+    disabled: true
+    description: String; tùy chọn
+  - key: search
+    value: "{{search}}"
+    disabled: true
+    description: String; tùy chọn
+  - key: studentCode
+    value: "{{studentCode}}"
+    disabled: true
+    description: String; tùy chọn
+  - key: status
+    value: "{{status}}"
+    disabled: true
+    description: com.dormhub.entity.enums.UserStatus; tùy chọn
+  - key: page
+    value: "0"
+    description: int; tùy chọn
+  - key: size
+    value: "10"
+    description: int; tùy chọn
+  - key: sortBy
+    value: studentCode
+    description: String; tùy chọn
+  - key: direction
+    value: ASC
+    description: String; tùy chọn
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP status đúng contract", () => pm.expect(pm.response.code).to.be.oneOf([403]));
+      pm.test("JSON response", () => pm.expect(pm.response.headers.get("Content-Type") || "").to.include("application/json"));
+      const payload = pm.response.json();
+      pm.test("Envelope code/message/data", () => {pm.expect(payload.code).to.be.a("string"); pm.expect(payload.message).to.be.a("string"); pm.expect(payload).to.have.property("data");});
+      pm.test("Không fake success", () => pm.expect(payload.code).not.to.eql("SUCCESS"));
+      pm.test("Mã lỗi nghiệp vụ", () => pm.expect(payload.code).to.eql("ACCESS_DENIED"));
+    language: text/javascript
+order: 2000

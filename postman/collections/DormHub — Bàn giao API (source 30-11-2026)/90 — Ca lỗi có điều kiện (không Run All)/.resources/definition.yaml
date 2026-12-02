@@ -1,0 +1,3 @@
+$kind: collection
+description: Chọn role/cookie và dữ liệu đúng precondition. Không chạy chung các case này với happy-path; chưa kiểm runtime. ERR-401 phải xóa cookie jar thủ công trước Send. ERR-409 cần paidInvoiceId thuộc Student hiện tại.
+order: 20000

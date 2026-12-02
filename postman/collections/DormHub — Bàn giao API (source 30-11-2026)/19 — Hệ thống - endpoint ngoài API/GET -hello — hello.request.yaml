@@ -1,0 +1,26 @@
+$kind: http-request
+name: GET /hello — hello
+description: |
+  SOURCE Backend-DormHub/src/main/java/com/dormhub/Application.java:21
+  Handler: Application.hello
+  Quyền: Đã đăng nhập; xem rule/ownership Service
+  Contract: public String hello(@RequestParam(value = "name", defaultValue = "World") String name)
+  Đường gọi: 
+  Mẫu request theo source; xem báo cáo nghiệm thu để biết bước nào đã chạy, không mặc định tất cả đã PASS. Chọn dữ liệu demo phù hợp trước Send. ID/Enum sai, thiếu hồ sơ, sai trạng thái hoặc công nợ có thể gây lỗi đúng nghiệp vụ.
+url: "{{serverUrl}}/hello?name=World"
+method: GET
+headers:
+  Accept: text/plain
+queryParams:
+  - key: name
+    value: World
+    description: String; tùy chọn
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP status đúng contract", () => pm.expect(pm.response.code).to.be.oneOf([200]));
+      pm.test("Chuỗi văn bản từ endpoint gốc", () => {pm.expect(pm.response.headers.get("Content-Type") || "").to.include("text/plain"); pm.expect(pm.response.text()).to.eql("Hello " + (pm.request.url.query.get("name") || "World"));});
+    language: text/javascript
+order: 1000
