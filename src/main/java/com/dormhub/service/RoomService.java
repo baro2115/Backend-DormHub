@@ -79,6 +79,7 @@ public class RoomService {
         return rooms.map(room -> toResponseWithAvailability(
                 room, holdsByRoom.getOrDefault(room.getId(), 0)));
     }
+//Optional biểu diễn một kết quả có thể tồn tại hoặc không tồn tại.
 
     public RoomResponse getRoomById(Long id) {
         Room room = roomRepository.findDetailById(id)
